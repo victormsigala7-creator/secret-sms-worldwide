@@ -20,6 +20,9 @@
 <button onclick="saveMyKey()" style="background:#eab308;padding:12px;border:0;border-radius:10px;font-weight:800;width:100%;margin-top:8px">WEKA KEY</button>
 <p style="font-size:12px">Key yako sasa: <b id="currentKey">1234</b> - SMS zitafunguka kwa Key hii tu kwenye simu yako.</p>
 </div><div id="chat"><div class="top"><b id="rname"></b><span id="status">Live</span></div><div id="unlockBar"><input id="ukey" type="password" value="1234"><button onclick="toggleLock()">FUNGUA</button></div><div id="msgs"></div><div class="bottom"><input id="msg" placeholder="Andika..." onkeypress="if(event.key==='Enter')send()"><button onclick="send()">TUMA</button></div></div><script>let MY_KEY = localStorage.getItem('shinelyne_key') || '1234';
+  document.getElementById('ukey').value = MY_KEY;
+document.getElementById('myKey').value = MY_KEY;
+document.getElementById('currentKey').textContent = MY_KEY;
 function saveMyKey(){
   let k = document.getElementById('myKey').value.trim();
   if(!k){ alert('Weka Key kwanza!'); return; }
