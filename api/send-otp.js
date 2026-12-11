@@ -1,5 +1,4 @@
 import { kv } from '@vercel/kv';
-
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST,OPTIONS');
@@ -11,10 +10,8 @@ export default async function handler(req, res) {
     if (typeof body === 'string') body = JSON.parse(body);
     let contact = (body.contact || '').trim();
     if (!contact) return res.status(400).json({ error: 'Weka Email au Namba' });
-
     let otp = String(Math.floor(100000 + Math.random() * 900000));
     await kv.set(`otp:${contact}`, otp, { ex: 300 });
-
     let isEmail = contact.includes('@');
     if (isEmail) {
       let r = await fetch('https://api.resend.com/emails', {
@@ -24,7 +21,7 @@ export default async function handler(req, res) {
           from: 'SHINELYNE <onboarding@resend.dev>',
           to: [contact],
           subject: 'SHINELYNE - OTP Yako ni ' + otp,
-          html: `<h2>OTP Yako ni: <b>${otp}</b></h2><p>Itatumika kwa dakika 5 tu. Usiimwambie mtu yeyote.</p>`
+          html: `<h2>OTP Yako ni: <b>${otp}</b></h2><p>Itatumika dakika 5 tu. Usiimwambie mtu.</p>`
         })
       });
       if (!r.ok) throw new Error('Email imeshindwa: ' + await r.text());
@@ -35,7 +32,7 @@ export default async function handler(req, res) {
       let form = new URLSearchParams();
       form.append('username', process.env.AFRICASTALKING_USERNAME || '');
       form.append('to', '+' + phone);
-      form.append('message', `SHINELYNE OTP yako ni: ${otp}. Itatumika dakika 5. Usiimwambie mtu.`);
+      form.append('message', `SHINELYNE OTP yako ni: ${otp}. Itatumika dakika 5.`);
       form.append('from', process.env.AFRICASTALKING_SENDER || 'SHINELYNE');
       let r = await fetch('https://api.africastalking.com/version1/messaging', {
         method: 'POST',
@@ -45,7 +42,5 @@ export default async function handler(req, res) {
       if (!r.ok) throw new Error('SMS imeshindwa: ' + await r.text());
     }
     return res.status(200).json({ ok: true, via: isEmail ? 'email' : 'sms' });
-  } catch (e) {
-    return res.status(500).json({ error: e.message });
-  }
+  } catch (e) { return res.status(500).json({ error: e.message }); }
 }
