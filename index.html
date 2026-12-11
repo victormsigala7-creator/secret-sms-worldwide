@@ -78,7 +78,6 @@ function hideForgot(){ document.getElementById('forgotBox').classList.add('hidde
 async function sendOTP(){
   let contact=document.getElementById('forgotContact').value.trim();
   if(!contact) return alert('Weka Namba au Email!');
-  if(!USER || USER.contact!==contact) return alert('Namba/Email hii haikupatikana kwenye kifaa hiki!');
   document.getElementById('forgotMsg').textContent='Inatuma OTP kwenye '+contact+'...';
   try{
     let r=await fetch('/api/send-otp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contact})});
