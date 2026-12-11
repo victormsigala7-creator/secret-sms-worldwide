@@ -1,113 +1,128 @@
-<!DOCTYPE html>
-<html lang="sw"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SHINELYNE - Secret SMS</title>
-<style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#0f172a;color:#fff}
-.top{background:#1e293b;padding:14px;text-align:center;border-bottom:2px solid #22c55e}
-.top h1{margin:0;color:#22c55e}.wrap{max-width:600px;margin:0 auto;padding:12px}
-.card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:12px;margin-bottom:12px}
-input{width:100%;padding:12px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:15px;margin-top:6px}
-button{border:0;border-radius:10px;padding:12px;font-weight:800;cursor:pointer}
-.btn-green{background:#22c55e;color:#000;width:100%}.btn-yellow{background:#eab308;color:#000;width:100%}
-.btn-blue{background:#3b82f6;color:#fff}.btn-gray{background:#475569;color:#fff}
-.row{display:flex;gap:8px}.row input{flex:1}
-.msg{background:#0f172a;border:1px solid #334155;border-radius:12px;padding:10px;margin-bottom:8px}
-.msg b{color:#22c55e;font-size:12px}.msg .body{margin-top:6px;font-size:16px;word-break:break-word}
-.locked{color:#facc15;font-family:monospace}.small{font-size:12px;opacity:.8;line-height:1.5}
-.link{color:#60a5fa;cursor:pointer;text-decoration:underline;font-size:13px;background:none;padding:0}
-.hidden{display:none}
-</style></head><body>
-<div class="top"><h1>SHINELYNE 🔒</h1><p>Room: <span id="roomLabel">shinelyne12</span> • <span id="dbLabel">DB: 0</span></p></div>
-<div class="wrap">
-<div class="card"><b>🏠 Room ID</b><div class="row" style="margin-top:8px"><input id="room" value="shinelyne12"><button class="btn-blue" onclick="joinRoom()">INGIA</button></div></div>
+<!DOCTYPE html><html lang="sw"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SHINELYNE - Secret SMS Worldwide</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#0b1020;color:#fff;font-family:Arial}header{background:#111a33;padding:14px;text-align:center}header b{font-size:22px;color:#00e5ff}.box{max-width:520px;margin:14px auto;padding:14px;background:#141d3d;border-radius:14px}input,button{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:0;font-size:16px}input{background:#0b1020;color:#fff;border:1px solid #333}button{background:#00e5ff;color:#000;font-weight:900;cursor:pointer}.ghost{background:#222}.hidden{display:none}#msgs{height:340px;overflow-y:auto;background:#0b1020;border-radius:10px;padding:10px}.m{padding:8px 10px;margin:6px 0;background:#1c2a5a;border-radius:10px;font-size:15px;word-break:break-word}.m small{opacity:.6;display:block}.num{letter-spacing:1px;color:#ffcc00}.top{display:flex;gap:8px}.top button{font-size:13px;padding:8px}.timer{color:#ffcc00;text-align:center;font-weight:900}</style></head>
+<body><header><b>SHINELYNE</b><div>Secret SMS Worldwide - Imagination, Creativity and Innovation Change The World</div></header>
 
-<!-- INGIA / SAJILI -->
-<div class="card" id="authCard" style="border-color:#f59e0b"><b>🔑 INGIA / WEKA KEY MPYA</b>
-<label class="small">1. Namba ya Simu au Email</label><input id="phoneEmail" placeholder="mfano: 0755000000 au wewe@gmail.com">
-<label class="small">2. Key Mpya</label><input id="newKey" type="password" placeholder="Weka Key mpya">
-<label class="small">3. Confirm Key Mpya</label><input id="confirmKey" type="password" placeholder="Andika Key tena">
-<button class="btn-yellow" style="margin-top:10px" onclick="saveAccount()">💾 WEKA KEY NA INGIA</button>
-<p style="text-align:center;margin:8px 0 0"><button class="link" onclick="showForgot()">Umesahau Key? Forgot Key</button></p>
-<p class="small" id="authMsg"></p></div>
+<!-- LOGIN / SET KEY -->
+<div class="box" id="loginBox">
+<h3>Ingia / Weka Key Yako</h3>
+<input id="contact" placeholder="Namba ya Simu au Email - mf: 0755000000 au wewe@gmail.com">
+<input id="newKey" type="password" placeholder="Weka Key Mpya (siri yako)">
+<input id="confirmKey" type="password" placeholder="Thibitisha Key Mpya">
+<button onclick="saveUser()">INGIA / BADILISHA KEY</button>
+<button class="ghost" onclick="showForgot()">😢 Nimesahau Key - Tuma OTP</button>
+<p style="font-size:13px;opacity:.7">Kila mtu ana Key yake. SMS zitaonekana kama namba hadi ufungue na Key yako.</p>
+</div>
 
-<!-- FORGOT KEY -->
-<div class="card hidden" id="forgotCard" style="border-color:#ef4444"><b>🔄 SAHAU KEY - BADILISHA KEY MPYA</b>
-<label class="small">Namba ya Simu au Email uliyoweka kwenye mfumo</label><input id="forgotContact" placeholder="0755000000 au wewe@gmail.com">
-<button class="btn-blue" style="width:100%;margin-top:8px" onclick="sendOTP()">📩 TUMA OTP</button>
+<!-- FORGOT -->
+<div class="box hidden" id="forgotBox">
+<h3>Badilisha Key kwa OTP</h3>
+<input id="forgotContact" placeholder="Weka Namba au Email uliyoweka awali">
+<button onclick="sendOTP()">TUMA OTP KWENYE EMAIL / SMS</button>
+<p id="forgotMsg"></p>
 <div id="otpArea" class="hidden">
-<p class="small" id="otpDemo" style="background:#422006;padding:8px;border-radius:8px"></p>
-<label class="small">Weka OTP uliyopokea</label><input id="otpInput" placeholder="mfano: 123456" maxlength="6">
-<label class="small">Key Mpya</label><input id="resetKey" type="password" placeholder="Key mpya">
-<label class="small">Confirm Key Mpya</label><input id="resetConfirm" type="password" placeholder="Confirm Key mpya">
-<button class="btn-green" style="margin-top:8px" onclick="resetWithOTP()">✅ BADILISHA KEY</button>
+<input id="otpInput" placeholder="Weka OTP 6 iliyokufikia">
+<input id="resetKey" type="password" placeholder="Key Mpya">
+<input id="resetConfirm" type="password" placeholder="Thibitisha Key Mpya">
+<button onclick="resetWithOTP()">BADILISHA KEY SASA</button>
 </div>
-<p style="text-align:center"><button class="link" onclick="hideForgot()">⬅ Rudi Nyuma</button></p><p class="small" id="forgotMsg"></p></div>
+<p id="otpDemo" style="color:#00e5ff"></p>
+<button class="ghost" onclick="hideForgot()">Rudi</button>
+</div>
 
-<div class="card"><b>💬 SMS - Zimefungwa kama NAMBA</b><div style="display:flex;gap:8px;margin:10px 0"><button class="btn-yellow" onclick="unlockAll()">🔓 FUNGUA ZOTE</button><button class="btn-blue" onclick="loadMsgs()">↻ REFRESH</button></div><div id="chat">Inapakia...</div><p class="small">Zikifunguliwa, zitaonekana sekunde 12 kisha zirudi NAMBA.</p></div>
-<div class="card"><b>✍️ Andika SMS</b><div class="row" style="margin-top:8px"><input id="sender" placeholder="Jina lako" style="max-width:120px" value="Mtu"><input id="text" placeholder="Andika SMS..."></div><button class="btn-green" style="margin-top:10px" onclick="sendMsg()">TUMA SMS ➤</button><p id="sendStatus" class="small"></p></div>
+<!-- CHAT -->
+<div class="box hidden" id="chatBox">
+<div class="top"><button onclick="unlockAll()">🔓 FUNGUA SMS ZOTE (Sekunde 12)</button><button class="ghost" onclick="logout()">Toka</button></div>
+<div class="timer" id="timer"></div>
+<div>Room: <b>shinelyne12</b> | <span id="who"></span></div>
+<div id="msgs"></div>
+<input id="msgInput" placeholder="Andika SMS...">
+<button onclick="sendMsg()">TUMA SMS</button>
 </div>
+
 <script>
-let ROOM = localStorage.getItem('shinelyne_room') || 'shinelyne12';
-let USER = JSON.parse(localStorage.getItem('shinelyne_user') || 'null');
-let MY_KEY = USER ? USER.key : '';
-let MY_CONTACT = USER ? USER.contact : '';
-let UNLOCKED = false; let MSGS = []; let GENERATED_OTP = '';
-document.getElementById('room').value = ROOM;
-document.getElementById('roomLabel').textContent = ROOM;
-if(MY_CONTACT) document.getElementById('phoneEmail').value = MY_CONTACT;
-function joinRoom(){ let r=document.getElementById('room').value.trim().replace(/[^a-zA-Z0-9_-]/g,'')||'shinelyne12'; ROOM=r; localStorage.setItem('shinelyne_room',r); document.getElementById('roomLabel').textContent=r; UNLOCKED=false; loadMsgs(); }
-function saveAccount(){
-  let contact=document.getElementById('phoneEmail').value.trim();
+let USER=null, MY_KEY='', UNLOCKED=false, unlockTimer=null;
+function loadUser(){ try{ USER=JSON.parse(localStorage.getItem('shinelyne_user')||'null'); }catch(e){} if(USER){ MY_KEY=USER.key||localStorage.getItem('shinelyne_key')||''; } }
+loadUser();
+if(USER){ showChat(); }
+// ENCRYPT: herufi -> namba
+function encrypt(t,key){
+  let out=''; for(let i=0;i<t.length;i++){ let c=t.charCodeAt(i)^key.charCodeAt(i%key.length); out+=String(c).padStart(3,'0')+' '; }
+  return out.trim();
+}
+function decrypt(numStr,key){
+  try{ let parts=numStr.trim().split(/\s+/); let out=''; parts.forEach((p,i)=>{ out+=String.fromCharCode(parseInt(p)^key.charCodeAt(i%key.length)); }); return out; }catch(e){ return numStr; }
+}
+function saveUser(){
+  let contact=document.getElementById('contact').value.trim();
   let k=document.getElementById('newKey').value.trim();
   let c=document.getElementById('confirmKey').value.trim();
-  if(!contact){ alert('Weka Namba ya Simu au Email kwanza!'); return; }
-  if(contact.includes('@')){ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)){ alert('Email si sahihi!'); return; } }
-  else { if(contact.replace(/\D/g,'').length < 9){ alert('Namba ya simu si sahihi! Weka angalau tarakimu 9.'); return; } }
-  if(!k){ alert('Weka Key mpya!'); return; }
-  if(k.length < 3){ alert('Key iwe angalau herufi 3!'); return; }
-  if(k !== c){ alert('❌ Key mpya na Confirm Key hazifanani! Andika tena sawa sawa.'); return; }
-  USER={contact:contact, key:k}; MY_KEY=k; MY_CONTACT=contact;
-  localStorage.setItem('shinelyne_user', JSON.stringify(USER));
-  localStorage.setItem('shinelyne_key', k);
-  document.getElementById('authMsg').textContent='✅ Akaunti imehifadhiwa kwa: '+contact+'. Sasa bonyeza FUNGUA ZOTE.';
-  alert('✅ Umefanikiwa! Key yako imewekwa kwa: '+contact);
+  if(!contact) return alert('Weka Namba au Email!');
+  if(!k) return alert('Weka Key!');
+  if(k!==c) return alert('Key na Confirm hazifanani!');
+  USER={contact,key:k}; MY_KEY=k;
+  localStorage.setItem('shinelyne_user',JSON.stringify(USER));
+  localStorage.setItem('shinelyne_key',k);
+  showChat();
 }
-function showForgot(){ document.getElementById('forgotCard').classList.remove('hidden'); document.getElementById('authCard').classList.add('hidden'); if(MY_CONTACT) document.getElementById('forgotContact').value=MY_CONTACT; }
-function hideForgot(){ document.getElementById('forgotCard').classList.add('hidden'); document.getElementById('authCard').classList.remove('hidden'); }
-function sendOTP(){
+function showChat(){
+  document.getElementById('loginBox').classList.add('hidden');
+  document.getElementById('forgotBox').classList.add('hidden');
+  document.getElementById('chatBox').classList.remove('hidden');
+  document.getElementById('who').textContent=USER.contact+' (Key imefichwa)';
+  loadMsgs();
+}
+function logout(){ localStorage.removeItem('shinelyne_user'); localStorage.removeItem('shinelyne_key'); USER=null; location.reload(); }
+function showForgot(){ document.getElementById('loginBox').classList.add('hidden'); document.getElementById('forgotBox').classList.remove('hidden'); if(USER) document.getElementById('forgotContact').value=USER.contact; }
+function hideForgot(){ document.getElementById('forgotBox').classList.add('hidden'); document.getElementById('loginBox').classList.remove('hidden'); }
+async function sendOTP(){
   let contact=document.getElementById('forgotContact').value.trim();
-  if(!contact){ alert('Weka Namba ya Simu au Email uliyoweka awali!'); return; }
-  if(!USER || USER.contact !== contact){ alert('❌ Namba/Email hii haikupatikana kwenye mfumo! Weka ile ile uliyoweka wakati wa kuweka Key.'); return; }
-  GENERATED_OTP = String(Math.floor(100000 + Math.random()*900000));
-  localStorage.setItem('shinelyne_otp', GENERATED_OTP);
-  localStorage.setItem('shinelyne_otp_time', Date.now().toString());
-  document.getElementById('otpArea').classList.remove('hidden');
-  // KWA SASA - OTP ya majaribio inaonyeshwa hapa. Ukipata Twilio/Africa's Talking, OTP itatumwa kwa SMS/Email halisi na huu mstari unafutwa.
-  document.getElementById('otpDemo').textContent='📱 OTP ya majaribio (kwa sasa): '+GENERATED_OTP+' - Kwenye mfumo wa kulipia, OTP hii ingetumwa kwenye '+contact+' kwa SMS/Email.';
-  document.getElementById('forgotMsg').textContent='✅ OTP imetumwa kwenye '+contact+' (angalia hapo juu kwa majaribio).';
+  if(!contact) return alert('Weka Namba au Email!');
+  if(!USER || USER.contact!==contact) return alert('Namba/Email hii haikupatikana kwenye kifaa hiki!');
+  document.getElementById('forgotMsg').textContent='Inatuma OTP kwenye '+contact+'...';
+  try{
+    let r=await fetch('/api/send-otp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contact})});
+    let d=await r.json(); if(!r.ok) throw new Error(d.error||'Imeshindwa');
+    document.getElementById('otpArea').classList.remove('hidden');
+    document.getElementById('otpDemo').textContent='✅ OTP imetumwa kwenye '+contact+' kupitia '+(contact.includes('@')?'Email':'SMS')+'. Angalia simu/Email yako.';
+    document.getElementById('forgotMsg').textContent='✅ OTP imetumwa!';
+  }catch(e){ alert('❌ '+e.message); }
 }
-function resetWithOTP(){
+async function resetWithOTP(){
+  let contact=document.getElementById('forgotContact').value.trim();
   let otp=document.getElementById('otpInput').value.trim();
   let k=document.getElementById('resetKey').value.trim();
   let c=document.getElementById('resetConfirm').value.trim();
-  let savedOTP=localStorage.getItem('shinelyne_otp')||GENERATED_OTP;
-  if(!otp){ alert('Weka OTP!'); return; }
-  if(otp !== savedOTP){ alert('❌ OTP si sahihi! Jaribu tena.'); return; }
-  if(!k){ alert('Weka Key mpya!'); return; }
-  if(k !== c){ alert('❌ Key mpya na Confirm hazifanani!'); return; }
-  USER.key=k; MY_KEY=k; localStorage.setItem('shinelyne_user', JSON.stringify(USER)); localStorage.setItem('shinelyne_key', k);
-  localStorage.removeItem('shinelyne_otp');
-  alert('✅ Key imebadilishwa! Sasa unaweza kuingia na Key mpya: '+k);
-  hideForgot();
+  if(k!==c) return alert('Key na Confirm hazifanani!');
+  let r=await fetch('/api/verify-otp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contact,otp})});
+  let d=await r.json(); if(!r.ok) return alert('❌ '+(d.error||'OTP si sahihi'));
+  USER.key=k; MY_KEY=k; localStorage.setItem('shinelyne_user',JSON.stringify(USER)); localStorage.setItem('shinelyne_key',k);
+  alert('✅ Key imebadilishwa!'); hideForgot(); showChat();
 }
-function toNumbers(t){ return t.split('').map(c=>String(c.charCodeAt(0)).padStart(3,'0')).join(' '); }
-function fromNumbers(s){ try{ return s.trim().split(/\s+/).map(n=>String.fromCharCode(parseInt(n,10))).join(''); }catch(e){ return s; } }
-function lockText(t){ if(/^[0-9 ]+$/.test(t.trim()) && t.includes(' ')) return t; return toNumbers(t); }
-function unlockText(t){ if(/^[0-9 ]+$/.test(t.trim()) && t.includes(' ')) return fromNumbers(t); return t; }
-async function loadMsgs(){ try{ let r=await fetch('/api/messages?room='+encodeURIComponent(ROOM)); let d=await r.json(); MSGS=Array.isArray(d)?d:[]; document.getElementById('dbLabel').textContent='DB: '+MSGS.length; render(); }catch(e){} }
-function render(){ let c=document.getElementById('chat'); if(!MSGS.length){ c.innerHTML='<p style="text-align:center;opacity:.7">Hakuna SMS bado. Tuma ya kwanza! 👇</p>'; return; } c.innerHTML=MSGS.slice().reverse().map(m=>{ let raw=m.message||''; let shown=UNLOCKED?unlockText(raw):lockText(raw); let cls=UNLOCKED?'body':'body locked'; return '<div class="msg"><b>'+(m.sender||'Mtu')+'</b><div class="'+cls+'">'+shown+'</div></div>'; }).join(''); }
-function unlockAll(){ if(!MY_KEY){ alert('Weka Key kwanza hapo juu!'); return; } UNLOCKED=true; render(); setTimeout(()=>{ UNLOCKED=false; render(); },12000); alert('✅ Imefunguliwa kwa sekunde 12!'); }
-async function sendMsg(){ let t=document.getElementById('text').value.trim(); let s=document.getElementById('sender').value.trim()||'Mtu'; if(!t){ alert('Andika SMS kwanza!'); return; } document.getElementById('sendStatus').textContent='Inatuma...'; try{ let r=await fetch('/api/messages?room='+encodeURIComponent(ROOM),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sender:s,message:toNumbers(t)})}); if(!r.ok) throw new Error('fail'); document.getElementById('text').value=''; document.getElementById('sendStatus').textContent='✅ Imetumwa!'; UNLOCKED=false; await loadMsgs(); }catch(e){ document.getElementById('sendStatus').textContent='❌ Imeshindwa - jaribu tena'; } }
-document.getElementById('text').addEventListener('keydown',e=>{ if(e.key==='Enter') sendMsg(); });
-loadMsgs(); setInterval(loadMsgs,3000);
+async function loadMsgs(){
+  try{
+    let r=await fetch('/api/messages?room=shinelyne12'); let d=await r.json();
+    let box=document.getElementById('msgs'); box.innerHTML='';
+    (d.messages||[]).forEach(m=>{
+      let div=document.createElement('div'); div.className='m';
+      let showText = UNLOCKED ? decrypt(m.text, MY_KEY) : m.text;
+      div.innerHTML='<small>'+m.sender+' - '+new Date(m.time).toLocaleString()+'</small><span class="'+(UNLOCKED?'':'num')+'">'+showText+'</span>';
+      box.appendChild(div);
+    });
+    box.scrollTop=box.scrollHeight;
+  }catch(e){}
+}
+async function sendMsg(){
+  let inp=document.getElementById('msgInput'); let t=inp.value.trim(); if(!t) return;
+  let enc=encrypt(t, MY_KEY);
+  await fetch('/api/messages?room=shinelyne12',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:enc,sender:USER.contact})});
+  inp.value=''; loadMsgs();
+}
+function unlockAll(){
+  UNLOCKED=true; loadMsgs();
+  let left=12; document.getElementById('timer').textContent='🔓 Imefunguliwa - Inafunga baada ya '+left+' sekunde';
+  clearInterval(unlockTimer);
+  unlockTimer=setInterval(()=>{ left--; document.getElementById('timer').textContent='🔓 Imefunguliwa - Inafunga baada ya '+left+' sekunde'; if(left<=0){ clearInterval(unlockTimer); UNLOCKED=false; document.getElementById('timer').textContent='🔒 Imefungwa tena - Inaonekana kama namba'; loadMsgs(); } },1000);
+}
+setInterval(()=>{ if(USER) loadMsgs(); },3000);
 </script></body></html>
